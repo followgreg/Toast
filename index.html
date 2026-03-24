@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simmer — Toast Assembly Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy: #1a2744;
+    --sky: #c8ddf0;
+    --sky-light: #e8f0f8;
+    --sky-pale: #f2f6fa;
+    --warm: #e8a838;
+    --warm-light: #fef6e6;
+    --coral: #d4654a;
+    --sage: #6b9a7d;
+    --sage-light: #e6f0ea;
+    --cream: #faf8f4;
+    --card: #ffffff;
+    --text: #1a2744;
+    --text-mid: #4a5a74;
+    --text-light: #7a8a9e;
+    --border: #d8e4ee;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: var(--navy);
+    color: white;
+    padding: 28px 24px 24px;
+    text-align: center;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .header p {
+    font-size: 13px;
+    opacity: 0.65;
+    font-weight: 300;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .tabs {
+    display: flex;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    color: var(--text-light);
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: var(--navy);
+    border-bottom-color: var(--warm);
+  }
+
+  .tab:hover { color: var(--navy); }
+
+  .panel { display: none; padding: 20px 16px 40px; max-width: 600px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── DECISION TREE TAB ── */
+  .phase {
+    background: var(--card);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .phase-number {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .phase-1 .phase-number { background: var(--sky-light); color: var(--navy); }
+  .phase-2 .phase-number { background: var(--warm-light); color: var(--coral); }
+  .phase-3 .phase-number { background: var(--sage-light); color: var(--sage); }
+  .phase-4 .phase-number { background: var(--sky-light); color: var(--navy); }
+  .phase-5 .phase-number { background: var(--warm-light); color: var(--coral); }
+
+  .phase-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    font-weight: 400;
+  }
+
+  .phase-subtitle {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  .phase-body { padding: 0 18px 18px; }
+
+  .decision-fork {
+    background: var(--sky-pale);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--sky);
+  }
+
+  .fork-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+
+  .fork-question {
+    font-weight: 500;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .fork-path {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  .fork-arrow {
+    font-weight: 700;
+    color: var(--warm);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .ingredient-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .ingredient-chip {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .ingredient-chip.heat { border-color: var(--coral); color: var(--coral); background: #fdf2ef; }
+  .ingredient-chip.cold { border-color: var(--sage); color: #3d6b4f; background: var(--sage-light); }
+  .ingredient-chip.protein { border-color: var(--warm); color: #8a5a10; background: var(--warm-light); }
+
+  .layer-note {
+    font-size: 13px;
+    color: var(--text-mid);
+    padding: 10px 14px;
+    background: var(--cream);
+    border-radius: 8px;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .layer-note strong { color: var(--text); }
+
+  .why-box {
+    font-size: 12px;
+    color: var(--text-light);
+    font-style: italic;
+    margin-top: 6px;
+    padding-left: 4px;
+  }
+
+  /* ── BUILDER TAB ── */
+  .builder-section {
+    margin-bottom: 20px;
+  }
+
+  .builder-section h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    margin-bottom: 10px;
+    font-weight: 400;
+  }
+
+  .builder-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .builder-btn {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+
+  .builder-btn:hover { border-color: var(--navy); }
+  .builder-btn.selected {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+  }
+
+  .builder-btn .price {
+    font-size: 11px;
+    opacity: 0.6;
+    margin-left: 4px;
+  }
+
+  .build-output {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-top: 24px;
+  }
+
+  .build-output-header {
+    background: var(--navy);
+    color: white;
+    padding: 14px 18px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+  }
+
+  .build-steps {
+    padding: 16px 18px;
+  }
+
+  .build-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--sky-pale);
+    font-size: 14px;
+  }
+
+  .build-step:last-child { border-bottom: none; }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--sky-light);
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-num.heat-step { background: #fdf2ef; color: var(--coral); }
+  .step-num.cold-step { background: var(--sage-light); color: var(--sage); }
+
+  .step-text strong { font-weight: 600; }
+  .step-action {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-light);
+    font-size: 14px;
+  }
+
+  .total-line {
+    padding: 12px 18px;
+    border-top: 2px solid var(--navy);
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  /* ── QUICK REF TAB ── */
+  .ref-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .ref-card-header {
+    padding: 12px 16px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ref-card-header .icon { font-size: 18px; }
+
+  .ref-table {
+    width: 100%;
+    font-size: 13px;
+  }
+
+  .ref-table td {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--sky-pale);
+    vertical-align: top;
+  }
+
+  .ref-table tr:last-child td { border-bottom: none; }
+
+  .ref-table .label-cell {
+    font-weight: 600;
+    white-space: nowrap;
+    width: 40%;
+    color: var(--text-mid);
+  }
+
+  .ref-table .value-cell {
+    color: var(--text);
+  }
+
+  .ref-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 1px 2px;
+  }
+
+  .ref-badge.hot { background: #fdf2ef; color: var(--coral); }
+  .ref-badge.cold { background: var(--sage-light); color: #3d6b4f; }
+  .ref-badge.neutral { background: var(--sky-pale); color: var(--text-mid); }
+
+  .golden-rules {
+    padding: 16px;
+  }
+
+  .golden-rule {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .golden-rule:last-child { margin-bottom: 0; }
+
+  .rule-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .seasonings-note {
+    background: var(--warm-light);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-mid);
+    margin-top: 4px;
+  }
+
+  .seasonings-note strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Simmer Toast Assembly Guide</h1>
+  <p>Build order system &mdash; every toast, every time</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('tree')">Decision Tree</div>
+  <div class="tab" onclick="switchTab('builder')">Order Builder</div>
+  <div class="tab" onclick="switchTab('ref')">Quick Ref</div>
+</div>
+
+<!-- ════════════════════════════════════════ DECISION TREE ════════════════════════════════════════ -->
+<div id="tree" class="panel active">
+
+  <div class="phase phase-1">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-number">1</div>
+      <div>
+        <div class="phase-title">Bread + Spread Decision</div>
+        <div class="phase-subtitle">Does the spread need heat?</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="decision-fork">
+        <div class="fork-label">The Fork</div>
+        <div class="fork-question">Which spread did they choose?</div>
+        <div class="fork-path">
+          <span class="fork-arrow">→</span>
+          <div>
+            <strong>TRACK A — Spread BEFORE toast:</strong>
+            <div class="ingredient-list">
+              <span class="ingredient-chip heat">Butter</span>
+              <span class="ingredient-chip heat">Pesto</span>
+              <span class="ingredient-chip heat">Cream Cheese</span>
+              <span class="ingredient-chip heat">Nutella</span>
+            </div>
+            <div class="why-box">These melt, bloom, or soften. Heat makes them better.</div>
+          </div>
+        </div>
+        <div class="fork-path">
+          <span class="fork-arrow">→</span>
+          <div>
+            <strong>TRACK B — Toast THEN spread:</strong>
+            <div class="ingredient-list">
+              <span class="ingredient-chip cold">Peanut Butter</span>
+              <span class="ingredient-chip cold">Hummus</span>
+              <span class="ingredient-chip cold">Cookie Butter</span>
+              <span class="ingredient-chip cold">Avocado Mash</span>
+            </div>
+            <div class="why-box">Already ideal consistency at room temp, or degrade with heat.</div>
+          </div>
+        </div>
+      </div>
+      <div class="layer-note">
+        <strong>Action:</strong> For Track A, apply spread generously edge-to-edge, then toast. For Track B, toast bread plain, then spread immediately on hot bread (residual heat helps PB and cookie butter become silky).
+      </div>
+    </div>
+  </div>
+
+  <div class="phase phase-2">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-number">2</div>
+      <div>
+        <div class="phase-title">Cheese Layer</div>
+        <div class="phase-subtitle">Directly on the warm spread/bread</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="decision-fork">
+        <div class="fork-label">If order includes cheese</div>
+        <div class="fork-question">Apply cheese immediately after toast comes out.</div>
+        <div class="fork-path">
+          <span class="fork-arrow">→</span>
+          <div>
+            <strong>On hot bread so it gets slightly soft:</strong>
+            <div class="ingredient-list">
+              <span class="ingredient-chip heat">Cheddar Cheese</span>
+              <span class="ingredient-chip heat">Mozzarella Cheese</span>
+            </div>
+          </div>
+        </div>
+        <div class="fork-path">
+          <span class="fork-arrow">→</span>
+          <div>
+            <strong>On warm bread (don't need to melt):</strong>
+            <div class="ingredient-list">
+              <span class="ingredient-chip cold">Feta Cheese</span>
+              <span class="ingredient-chip cold">Goat Cheese</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="layer-note">
+        <strong>Why cheese goes here:</strong> Cheese creates a moisture barrier between the warm bread and wet toppings. It also adheres better to warm bread. For cheddar/mozz, the residual heat provides just enough warmth to soften without a second toast.
+      </div>
+    </div>
+  </div>
+
+  <div class="phase phase-3">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-number">3</div>
+      <div>
+        <div class="phase-title">Protein Layer</div>
+        <div class="phase-subtitle">The hearty middle</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="decision-fork">
+        <div class="fork-label">If order includes protein</div>
+        <div class="fork-question">Place protein on the cheese/spread layer.</div>
+        <div class="ingredient-list">
+          <span class="ingredient-chip protein">Egg (sliced)</span>
+          <span class="ingredient-chip protein">Smoked Salmon</span>
+          <span class="ingredient-chip protein">Turkey</span>
+          <span class="ingredient-chip protein">Ham</span>
+          <span class="ingredient-chip protein">Prosciutto</span>
+          <span class="ingredient-chip protein">Bacon</span>
+          <span class="ingredient-chip protein">Sausage</span>
+          <span class="ingredient-chip protein">Vegan Sausage</span>
+        </div>
+      </div>
+      <div class="layer-note">
+        <strong>Why here:</strong> Protein is the structural anchor. It's heavy enough to stay put, and placing it mid-stack means toppings above cling to it rather than sliding off. For <strong>smoked salmon</strong>, drape in folds (don't flatten) for texture and visual appeal. For <strong>prosciutto</strong>, ruffle loosely.
+      </div>
+    </div>
+  </div>
+
+  <div class="phase phase-4">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-number">4</div>
+      <div>
+        <div class="phase-title">Fresh Toppings</div>
+        <div class="phase-subtitle">Produce, seeds, and garnish</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="decision-fork">
+        <div class="fork-label">Sub-layer A — Wet/heavy produce first</div>
+        <div class="ingredient-list">
+          <span class="ingredient-chip cold">Tomatoes</span>
+          <span class="ingredient-chip cold">Cucumber Slices</span>
+          <span class="ingredient-chip cold">Banana Slices</span>
+          <span class="ingredient-chip cold">Avocado Mash</span>
+          <span class="ingredient-chip cold">Pickled Red Onions</span>
+        </div>
+      </div>
+      <div class="decision-fork" style="margin-top: 10px;">
+        <div class="fork-label">Sub-layer B — Light/dry garnishes on top</div>
+        <div class="ingredient-list">
+          <span class="ingredient-chip cold">Capers</span>
+          <span class="ingredient-chip cold">Micro Greens</span>
+          <span class="ingredient-chip cold">Chia Seeds</span>
+          <span class="ingredient-chip cold">Sunflower Seeds</span>
+          <span class="ingredient-chip cold">Everything Seasoning</span>
+        </div>
+      </div>
+      <div class="layer-note">
+        <strong>Logic:</strong> Heavy, wet items go down first (they'd crush micro greens and knock off seeds). Light, dry items go on top where they're visible and add texture. <strong>Strawberry Jam</strong> is the exception — it goes directly on the spread layer (Phase 2), not here, since it's a second spread.
+      </div>
+    </div>
+  </div>
+
+  <div class="phase phase-5">
+    <div class="phase-header" onclick="togglePhase(this)">
+      <div class="phase-number">5</div>
+      <div>
+        <div class="phase-title">Season + Finish</div>
+        <div class="phase-subtitle">Drizzles and final seasoning</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="decision-fork">
+        <div class="fork-label">Always last</div>
+        <div class="fork-question">Seasonings go on top of the fully built toast.</div>
+        <div class="ingredient-list">
+          <span class="ingredient-chip neutral">Salt &amp; Pepper</span>
+          <span class="ingredient-chip neutral">Honey</span>
+          <span class="ingredient-chip neutral">Hot Honey</span>
+          <span class="ingredient-chip neutral">Balsamic Glaze</span>
+          <span class="ingredient-chip neutral">Dill</span>
+          <span class="ingredient-chip neutral">Olive Oil</span>
+          <span class="ingredient-chip neutral">Hot Sauce</span>
+          <span class="ingredient-chip neutral">Sriracha</span>
+        </div>
+      </div>
+      <div class="layer-note">
+        <strong>Technique:</strong> Drizzle liquids (honey, balsamic, olive oil) in a zigzag pattern. Sprinkle dry seasonings (S&amp;P, dill) from 6 inches above for even distribution. This maximizes visual appeal and ensures every bite gets seasoning.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════ ORDER BUILDER ════════════════════════════════════════ -->
+<div id="builder" class="panel">
+
+  <p style="font-size: 14px; color: var(--text-mid); margin-bottom: 20px;">Tap a customer's selections and see the exact build order below.</p>
+
+  <div class="builder-section">
+    <h3>1. Bread</h3>
+    <div class="builder-options" data-group="bread">
+      <button class="builder-btn" data-item="Artisan Sourdough" data-category="bread" onclick="toggleItem(this)">Artisan Sourdough</button>
+      <button class="builder-btn" data-item="Gluten Free" data-category="bread" onclick="toggleItem(this)">Gluten Free</button>
+    </div>
+  </div>
+
+  <div class="builder-section">
+    <h3>2. Spread</h3>
+    <div class="builder-options" data-group="spread">
+      <button class="builder-btn" data-item="Peanut Butter" data-category="spread" data-track="B" onclick="toggleItem(this)">Peanut Butter</button>
+      <button class="builder-btn" data-item="Nutella" data-category="spread" data-track="A" onclick="toggleItem(this)">Nutella</button>
+      <button class="builder-btn" data-item="Cookie Butter" data-category="spread" data-track="B" onclick="toggleItem(this)">Cookie Butter</button>
+      <button class="builder-btn" data-item="Butter" data-category="spread" data-track="A" onclick="toggleItem(this)">Butter</button>
+      <button class="builder-btn" data-item="Hummus" data-category="spread" data-track="B" onclick="toggleItem(this)">Hummus</button>
+      <button class="builder-btn" data-item="Pesto" data-category="spread" data-track="A" onclick="toggleItem(this)">Pesto</button>
+      <button class="builder-btn" data-item="Cream Cheese" data-category="spread" data-track="A" onclick="toggleItem(this)">Cream Cheese</button>
+      <button class="builder-btn" data-item="Avocado Mash" data-category="spread" data-track="B" data-price="1.50" onclick="toggleItem(this)">Avocado Mash <span class="price">+1.50</span></button>
+    </div>
+  </div>
+
+  <div class="builder-section">
+    <h3>3. Toppings</h3>
+    <div class="builder-options" data-group="toppings">
+      <button class="builder-btn" data-item="Strawberry Jam" data-category="secondary-spread" onclick="toggleItem(this)">Strawberry Jam</button>
+      <button class="builder-btn" data-item="Everything Seasoning" data-category="light-garnish" onclick="toggleItem(this)">Everything Seasoning</button>
+      <button class="builder-btn" data-item="Chia Seeds" data-category="light-garnish" onclick="toggleItem(this)">Chia Seeds</button>
+      <button class="builder-btn" data-item="Sunflower Seeds" data-category="light-garnish" onclick="toggleItem(this)">Sunflower Seeds</button>
+      <button class="builder-btn" data-item="Banana Slices" data-category="wet-produce" onclick="toggleItem(this)">Banana Slices</button>
+      <button class="builder-btn" data-item="Micro Greens" data-category="light-garnish" onclick="toggleItem(this)">Micro Greens</button>
+      <button class="builder-btn" data-item="Pickled Red Onions" data-category="wet-produce" onclick="toggleItem(this)">Pickled Red Onions</button>
+      <button class="builder-btn" data-item="Cucumber Slices" data-category="wet-produce" onclick="toggleItem(this)">Cucumber Slices</button>
+      <button class="builder-btn" data-item="Capers" data-category="light-garnish" onclick="toggleItem(this)">Capers</button>
+      <button class="builder-btn" data-item="Tomatoes" data-category="wet-produce" onclick="toggleItem(this)">Tomatoes</button>
+      <button class="builder-btn" data-item="Cheddar Cheese" data-category="cheese-melt" onclick="toggleItem(this)">Cheddar</button>
+      <button class="builder-btn" data-item="Feta Cheese" data-category="cheese-soft" onclick="toggleItem(this)">Feta</button>
+      <button class="builder-btn" data-item="Goat Cheese" data-category="cheese-soft" onclick="toggleItem(this)">Goat Cheese</button>
+      <button class="builder-btn" data-item="Mozzarella Cheese" data-category="cheese-melt" onclick="toggleItem(this)">Mozzarella</button>
+    </div>
+  </div>
+
+  <div class="builder-section">
+    <h3>4. Make It Fancy</h3>
+    <div class="builder-options" data-group="protein">
+      <button class="builder-btn" data-item="Egg (sliced)" data-category="protein" data-price="1.50" onclick="toggleItem(this)">Egg <span class="price">+1.50</span></button>
+      <button class="builder-btn" data-item="Sausage" data-category="protein" data-price="2.50" onclick="toggleItem(this)">Sausage <span class="price">+2.50</span></button>
+      <button class="builder-btn" data-item="Vegan Sausage" data-category="protein" data-price="2.50" onclick="toggleItem(this)">Vegan Sausage <span class="price">+2.50</span></button>
+      <button class="builder-btn" data-item="Bacon" data-category="protein" data-price="2.50" onclick="toggleItem(this)">Bacon <span class="price">+2.50</span></button>
+      <button class="builder-btn" data-item="Prosciutto" data-category="protein" data-price="3.00" onclick="toggleItem(this)">Prosciutto <span class="price">+3.00</span></button>
+      <button class="builder-btn" data-item="Turkey" data-category="protein" data-price="2.50" onclick="toggleItem(this)">Turkey <span class="price">+2.50</span></button>
+      <button class="builder-btn" data-item="Ham" data-category="protein" data-price="2.50" onclick="toggleItem(this)">Ham <span class="price">+2.50</span></button>
+      <button class="builder-btn" data-item="Smoked Salmon" data-category="protein" data-price="4.00" onclick="toggleItem(this)">Smoked Salmon <span class="price">+4.00</span></button>
+    </div>
+  </div>
+
+  <div class="builder-section">
+    <h3>5. Seasonings</h3>
+    <div class="builder-options" data-group="seasoning">
+      <button class="builder-btn" data-item="Salt & Pepper" data-category="seasoning" onclick="toggleItem(this)">Salt & Pepper</button>
+      <button class="builder-btn" data-item="Honey" data-category="seasoning" onclick="toggleItem(this)">Honey</button>
+      <button class="builder-btn" data-item="Hot Honey" data-category="seasoning" onclick="toggleItem(this)">Hot Honey</button>
+      <button class="builder-btn" data-item="Balsamic Glaze" data-category="seasoning" onclick="toggleItem(this)">Balsamic Glaze</button>
+      <button class="builder-btn" data-item="Dill" data-category="seasoning" onclick="toggleItem(this)">Dill</button>
+      <button class="builder-btn" data-item="Olive Oil" data-category="seasoning" onclick="toggleItem(this)">Olive Oil</button>
+      <button class="builder-btn" data-item="Hot Sauce" data-category="seasoning" onclick="toggleItem(this)">Hot Sauce</button>
+      <button class="builder-btn" data-item="Sriracha" data-category="seasoning" onclick="toggleItem(this)">Sriracha</button>
+    </div>
+  </div>
+
+  <div class="build-output" id="buildOutput">
+    <div class="build-output-header">Build Order</div>
+    <div class="build-steps" id="buildSteps">
+      <div class="empty-state">Tap ingredients above to see the build order</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════ QUICK REF ════════════════════════════════════════ -->
+<div id="ref" class="panel">
+
+  <div class="ref-card">
+    <div class="ref-card-header"><span class="icon">🔥</span> Spread Track Cheat Sheet</div>
+    <table class="ref-table">
+      <tr>
+        <td class="label-cell">Spread → Toast</td>
+        <td class="value-cell">
+          <span class="ref-badge hot">Butter</span>
+          <span class="ref-badge hot">Pesto</span>
+          <span class="ref-badge hot">Cream Cheese</span>
+          <span class="ref-badge hot">Nutella</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="label-cell">Toast → Spread</td>
+        <td class="value-cell">
+          <span class="ref-badge cold">Peanut Butter</span>
+          <span class="ref-badge cold">Hummus</span>
+          <span class="ref-badge cold">Cookie Butter</span>
+          <span class="ref-badge cold">Avocado</span>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="ref-card">
+    <div class="ref-card-header"><span class="icon">📐</span> Universal Layer Order</div>
+    <table class="ref-table">
+      <tr><td class="label-cell">Layer 1</td><td class="value-cell"><strong>Bread</strong> (toasted)</td></tr>
+      <tr><td class="label-cell">Layer 2</td><td class="value-cell"><strong>Spread</strong> (per track above)</td></tr>
+      <tr><td class="label-cell">Layer 2b</td><td class="value-cell"><strong>Jam</strong> (if ordered — goes ON the spread)</td></tr>
+      <tr><td class="label-cell">Layer 3</td><td class="value-cell"><strong>Cheese</strong> (on warm bread so it softens)</td></tr>
+      <tr><td class="label-cell">Layer 4</td><td class="value-cell"><strong>Protein</strong> (the anchor)</td></tr>
+      <tr><td class="label-cell">Layer 5</td><td class="value-cell"><strong>Heavy produce</strong> (tomato, cucumber, banana, pickled onion)</td></tr>
+      <tr><td class="label-cell">Layer 6</td><td class="value-cell"><strong>Light garnish</strong> (capers, micro greens, seeds, everything seasoning)</td></tr>
+      <tr><td class="label-cell">Layer 7</td><td class="value-cell"><strong>Drizzle &amp; season</strong> (honey, oil, hot sauce, S&amp;P)</td></tr>
+    </table>
+  </div>
+
+  <div class="ref-card">
+    <div class="ref-card-header"><span class="icon">⭐</span> Golden Rules</div>
+    <div class="golden-rules">
+      <div class="golden-rule">
+        <span class="rule-icon">1️⃣</span>
+        <div><strong>Spread-to-edge.</strong> Every spread goes edge-to-edge. No dry corners.</div>
+      </div>
+      <div class="golden-rule">
+        <span class="rule-icon">2️⃣</span>
+        <div><strong>Cheese on hot bread.</strong> Always place cheese while bread is still warm so it softens.</div>
+      </div>
+      <div class="golden-rule">
+        <span class="rule-icon">3️⃣</span>
+        <div><strong>Heavy down, light up.</strong> Tomatoes below micro greens. Seeds on top of everything.</div>
+      </div>
+      <div class="golden-rule">
+        <span class="rule-icon">4️⃣</span>
+        <div><strong>Drape, don't flatten.</strong> Salmon and prosciutto get ruffled/draped for texture.</div>
+      </div>
+      <div class="golden-rule">
+        <span class="rule-icon">5️⃣</span>
+        <div><strong>Season from height.</strong> Sprinkle S&P and dill from 6" above for even coverage.</div>
+      </div>
+      <div class="golden-rule">
+        <span class="rule-icon">6️⃣</span>
+        <div><strong>Zigzag the drizzle.</strong> Honey, balsamic, olive oil — always in a zigzag, never pooled.</div>
+      </div>
+      <div class="golden-rule">
+        <span class="rule-icon">7️⃣</span>
+        <div><strong>Jam is a spread, not a topping.</strong> If they order jam, it goes directly on the base spread, not on top of produce.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seasonings-note">
+    <strong>Pro tip for common combos:</strong> Smoked salmon + cream cheese → spread cream cheese, toast, then salmon draped, capers, pickled onion, dill, S&P. &nbsp;|&nbsp; PB + banana → toast plain, PB on hot bread, banana slices, chia seeds, hot honey zigzag.
+  </div>
+
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  document.querySelector(`.tab[onclick="switchTab('${tab}')"]`).classList.add('active');
+}
+
+function togglePhase(header) {
+  const body = header.nextElementSibling;
+  body.style.display = body.style.display === 'none' ? 'block' : (body.style.display === '' ? 'none' : 'block');
+}
+
+// ── Builder Logic ──
+const selected = [];
+
+function toggleItem(btn) {
+  const item = btn.dataset.item;
+  const category = btn.dataset.category;
+  const group = btn.closest('.builder-options').dataset.group;
+
+  // For bread and spread: single-select
+  if (group === 'bread' || group === 'spread') {
+    const siblings = btn.closest('.builder-options').querySelectorAll('.builder-btn');
+    siblings.forEach(s => {
+      s.classList.remove('selected');
+      const idx = selected.findIndex(x => x.item === s.dataset.item);
+      if (idx > -1) selected.splice(idx, 1);
+    });
+  }
+
+  if (btn.classList.contains('selected')) {
+    btn.classList.remove('selected');
+    const idx = selected.findIndex(x => x.item === item);
+    if (idx > -1) selected.splice(idx, 1);
+  } else {
+    btn.classList.add('selected');
+    selected.push({
+      item,
+      category,
+      track: btn.dataset.track || null,
+      price: parseFloat(btn.dataset.price) || 0
+    });
+  }
+
+  renderBuildOrder();
+}
+
+function renderBuildOrder() {
+  const container = document.getElementById('buildSteps');
+
+  if (selected.length === 0) {
+    container.innerHTML = '<div class="empty-state">Tap ingredients above to see the build order</div>';
+    return;
+  }
+
+  const steps = [];
+  let total = 8.50;
+
+  // Determine spread track
+  const spread = selected.find(s => s.category === 'spread');
+  const bread = selected.find(s => s.category === 'bread');
+  const isTrackA = spread && spread.track === 'A';
+
+  // Step 1: Bread + spread decision
+  if (bread && spread && isTrackA) {
+    steps.push({ text: `Apply <strong>${spread.item}</strong> edge-to-edge on <strong>${bread.item}</strong>`, action: 'Then toast in toaster oven', type: 'heat' });
+  } else if (bread) {
+    steps.push({ text: `Toast <strong>${bread.item}</strong> in toaster oven`, action: 'Toast until golden', type: 'heat' });
+  }
+
+  // Step 2: Spread (Track B) after toast
+  if (spread && !isTrackA) {
+    steps.push({ text: `Spread <strong>${spread.item}</strong> edge-to-edge on hot bread`, action: 'Residual heat makes it silky', type: 'cold' });
+  }
+
+  // Step 2b: Jam (secondary spread)
+  const jam = selected.find(s => s.category === 'secondary-spread');
+  if (jam) {
+    steps.push({ text: `Add <strong>${jam.item}</strong> on top of spread`, action: 'Dollop and swirl, don\'t fully mix', type: 'cold' });
+  }
+
+  // Step 3: Cheese
+  const cheeses = selected.filter(s => s.category === 'cheese-melt' || s.category === 'cheese-soft');
+  cheeses.forEach(c => {
+    const isMelt = c.category === 'cheese-melt';
+    steps.push({
+      text: `Place <strong>${c.item}</strong> on warm bread`,
+      action: isMelt ? 'Residual heat softens it' : 'Crumble or slice evenly',
+      type: isMelt ? 'heat' : 'cold'
+    });
+  });
+
+  // Step 4: Protein
+  const proteins = selected.filter(s => s.category === 'protein');
+  proteins.forEach(p => {
+    let action = 'Place evenly across toast';
+    if (p.item === 'Smoked Salmon') action = 'Drape in loose folds for texture';
+    if (p.item === 'Prosciutto') action = 'Ruffle loosely, don\'t flatten';
+    if (p.item === 'Bacon') action = 'Lay strips or crumble';
+    if (p.item === 'Egg (sliced)') action = 'Fan slices across the toast';
+    steps.push({ text: `Add <strong>${p.item}</strong>`, action, type: 'cold' });
+    total += p.price;
+  });
+
+  // Step 5: Wet produce
+  const wetProduce = selected.filter(s => s.category === 'wet-produce');
+  wetProduce.forEach(w => {
+    steps.push({ text: `Layer <strong>${w.item}</strong>`, action: 'Distribute evenly', type: 'cold' });
+  });
+
+  // Step 6: Light garnish
+  const lightGarnish = selected.filter(s => s.category === 'light-garnish');
+  lightGarnish.forEach(g => {
+    steps.push({ text: `Top with <strong>${g.item}</strong>`, action: 'Sprinkle from above', type: 'cold' });
+  });
+
+  // Step 7: Seasonings
+  const seasonings = selected.filter(s => s.category === 'seasoning');
+  seasonings.forEach(s => {
+    const isDrizzle = ['Honey', 'Hot Honey', 'Balsamic Glaze', 'Olive Oil', 'Hot Sauce', 'Sriracha'].includes(s.item);
+    steps.push({
+      text: `Finish with <strong>${s.item}</strong>`,
+      action: isDrizzle ? 'Zigzag drizzle pattern' : 'Sprinkle from 6" above',
+      type: 'cold'
+    });
+  });
+
+  // Add spread/avocado prices
+  selected.forEach(s => { if (s.price && s.category !== 'protein') total += s.price; });
+
+  let html = '';
+  steps.forEach((step, i) => {
+    html += `
+      <div class="build-step">
+        <div class="step-num ${step.type === 'heat' ? 'heat-step' : 'cold-step'}">${i + 1}</div>
+        <div>
+          <div class="step-text">${step.text}</div>
+          <div class="step-action">${step.action}</div>
+        </div>
+      </div>`;
+  });
+
+  html += `</div><div class="total-line"><span>Total</span><span>$${total.toFixed(2)}</span></div>`;
+  container.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
